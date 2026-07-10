@@ -1,0 +1,29 @@
+# ROS2 빌드 결과물
+build/
+install/
+log/
+
+# YOLO 학습 결과 & 모델 가중치
+runs/
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# 데이터셋 (용량 큼)
+dataset/
+datasets/
+*.zip
+
+# 파이썬 캐시 & 가상환경
+__pycache__/
+*.pyc
+*.egg-info/
+venv/
+*_env/
+
+# 영상 파일
+*.mp4
+*.avi
+*.mkv
+.vscode/

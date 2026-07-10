@@ -1,0 +1,4 @@
+
+source vision_env/bin/activate  # 영상 가상환경 들어가기
+
+deactivate    # 가상환경 나가기

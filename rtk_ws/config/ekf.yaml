@@ -1,0 +1,85 @@
+## IMU 없이 GNSS 속도 벡터(/vel)로 heading 부트스트랩하는 구성
+## 차가 움직여야 yaw가 수렴함. IMU 도착 후 imu0 블록 주석 해제.
+
+ekf_local:
+  ros__parameters:
+    frequency: 30.0
+    two_d_mode: true            # 평지 주행 기준. 경사 많으면 false
+    publish_tf: true
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: odom           # local EKF는 odom 프레임
+
+    # --- GNSS 속도 twist 입력 (IMU 대체 heading 소스) ---
+    twist0: /vel
+    twist0_config: [false, false, false,   # x, y, z 위치
+                    false, false, false,   # roll, pitch, yaw
+                    true,  true,  false,   # vx, vy, vz
+                    false, false, false,   # v_roll, v_pitch, v_yaw
+                    false, false, false]   # ax, ay, az
+    twist0_queue_size: 10
+
+    # --- IMU (도착 후 주석 해제) ---
+    #imu0: /imu/data
+    #imu0_config: [false, false, false,
+    #              false, false, true,
+    #              false, false, false,
+    #              false, false, true,
+    #              true,  false, false]
+    #imu0_differential: true
+    #imu0_remove_gravitational_acceleration: true
+
+ekf_global:
+  ros__parameters:
+    frequency: 30.0
+    two_d_mode: true
+    publish_tf: true
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: map            # global EKF는 map 프레임
+
+    odom0: /odometry/gps        # navsat_transform_node 출력
+    odom0_config: [true,  true,  false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+    odom0_queue_size: 10
+
+    # --- GNSS 속도 twist 입력 ---
+    twist0: /vel
+    twist0_config: [false, false, false,
+                    false, false, false,
+                    true,  true,  false,
+                    false, false, false,
+                    false, false, false]
+    twist0_queue_size: 10
+
+    # --- IMU (도착 후 주석 해제) ---
+    #imu0: /imu/data
+    #imu0_config: [false, false, false,
+    #              false, false, true,
+    #              false, false, false,
+    #              false, false, true,
+    #              true,  false, false]
+    #imu0_differential: true
+    #imu0_remove_gravitational_acceleration: true
+
+navsat_transform:
+  ros__parameters:
+    frequency: 30.0
+    # 울산 자기편각(2026 기준 약 -8.5°W → 라디안). IMU heading 쓸 때만 유효.
+    # 지금은 use_odometry_yaw:true 라서 영향 없음. IMU 도착 시 재확인.
+    magnetic_declination_radians: -0.148
+    yaw_offset: 0.0
+    zero_altitude: true
+    broadcast_cartesian_transform: false
+    publish_filtered_gps: true
+    # IMU 없이 EKF가 추정한 yaw를 heading으로 사용 (핵심)
+    use_odometry_yaw: true
+    # datum 대기 안 함 → 첫 유효 fix를 원점으로 자동 사용
+    wait_for_datum: false
+    datum: [35.5450, 129.2553, 0.0]           # 학교
+    #datum: [35.6372, 129.3292, 0.0]           # 본가

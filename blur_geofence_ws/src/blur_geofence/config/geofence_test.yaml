@@ -1,0 +1,17 @@
+geofence_node:
+  ros__parameters:
+    exit_margin_m: 3.0
+    require_fix: true
+
+    # ===== 테스트 전용 설정 =====
+    # 반경을 지구 크기만큼 크게 잡아, 현재 위치가 어디든 무조건 "구역 안"으로
+    # 판정되게 함. /blur_active 에 true 가 뜨는지(파이프라인 동작) 확인용.
+    # 확인이 끝나면 geofence.yaml(실좌표 버전)으로 교체할 것.
+    zone_names:
+      - test_everywhere
+
+    zones:
+      test_everywhere:
+        type: circle
+        center: [0.0, 0.0]
+        radius_m: 20000000.0   # 20,000 km — 지구 어디든 포함

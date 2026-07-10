@@ -1,0 +1,19 @@
+geofence_node:
+  ros__parameters:
+    # 한 번 진입 후, 이탈로 인정하려면 반경보다 이만큼(m) 더 벗어나야 함.
+    # 경계선에서 GPS가 미세하게 튀어 블러가 깜빡이는 것을 방지.
+    exit_margin_m: 3.0
+
+    # true면 fix가 없는(status < 0) 측정값은 무시.
+    require_fix: true
+
+    zone_names:
+      - zone1
+
+    zones:
+      # 실제 차량 위치(2026-07-06 측정) 기준 반경 100m.
+      # ros2 topic echo /fix --once 결과: lat 35.54496, lon 129.25527
+      zone1:
+        type: circle
+        center: [35.54496017, 129.25526700]
+        radius_m: 100.0
